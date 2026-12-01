@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Administración — Bombillas La Unión</title>
+<style>
+:root{--bg:#ecebe3;--ink:#0d0d0d;--panel:#f7f6f0;--line:#d5d3c8;--muted:#55534c;--red:#d6213a;--ok:#1d7a3a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f0f0e;--ink:#f1efe6;--panel:#1a1a18;--line:#33322d;--muted:#a9a79c;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Helvetica Neue',Arial,sans-serif}
+[hidden]{display:none!important}
+.wrap{max-width:980px;margin:0 auto;padding:20px}
+h1,h2{font-family:Impact,'Arial Narrow',sans-serif;font-weight:400;text-transform:uppercase;margin:0 0 12px}
+h1{font-size:2rem}h2{font-size:1.4rem;margin-top:32px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.f{display:grid;gap:4px;font-size:.82rem;font-weight:700;color:var(--muted);margin-bottom:12px}
+input,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+input[type=color]{padding:2px;height:40px}
+input[type=checkbox]{width:auto}
+textarea{resize:vertical;min-height:60px}
+.btn{font:700 .88rem inherit;font-family:inherit;border:2px solid var(--ink);border-radius:99px;padding:10px 20px;background:transparent;color:var(--ink);cursor:pointer}
+.btn.solid{background:var(--ink);color:var(--bg)}
+.btn.del{border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.5}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 20px}
+.bar div{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.g3{display:grid;grid-template-columns:2fr 1fr 1fr 80px;gap:0 14px}
+@media(max-width:700px){.g2,.g3{grid-template-columns:1fr}}
+.p{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;background:var(--panel)}
+.p .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.msg{font-weight:700;font-size:.9rem}.msg.e{color:var(--red)}.msg.o{color:var(--ok)}
+#login{max-width:400px;margin:12vh auto}
+.im{display:grid;grid-template-columns:110px 1fr;gap:14px;margin-bottom:12px}
+.pv{width:110px;height:110px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);overflow:hidden}
+.pv img{width:100%;height:100%;object-fit:cover}
+</style>
+</head>
+<body>
+<div class="wrap" id="login" hidden>
+  <div class="box">
+    <h1>Administración</h1>
+    <form id="lf">
+      <label class="f">Contraseña<input type="password" id="pw" autocomplete="current-password" required></label>
+      <button class="btn solid" type="submit">Ingresar</button>
+      <p class="msg e" id="lm" role="alert"></p>
+    </form>
+  </div>
+</div>
+
+<div id="ed" hidden>
+  <div class="bar">
+    <strong>Bombillas La Unión — Panel</strong>
+    <div>
+      <span class="msg" id="sm" role="status"></span>
+      <a class="btn" href="/" target="_blank" rel="noopener">Ver sitio</a>
+      <button class="btn solid" id="save" type="button">Guardar cambios</button>
+      <button class="btn" id="out" type="button">Cerrar sesión</button>
+    </div>
+  </div>
+  <div class="wrap">
+    <h2>Contacto</h2>
+    <div class="box g2" id="set"></div>
+    <h2>Textos del sitio</h2>
+    <div class="box" id="txt"></div>
+    <h2>Catálogo de productos</h2>
+    <div id="prod"></div>
+    <button class="btn solid" id="add" type="button">+ Agregar producto</button>
+    <datalist id="cats"></datalist>
+  </div>
+</div>
+
+<script>
+var L = {
+  heroTitle: "Inicio · Título principal", heroSub: "Inicio · Subtítulo",
+  b1: "Inicio · Insignia 1", b2: "Inicio · Insignia 2", b3: "Inicio · Insignia 3",
+  modelosLead: "Modelos · Texto", artesaniaLead: "Artesanía · Texto", enviosLead: "Envíos y Mayorista · Texto",
+  e1h: "Envíos · Columna 1 título", e1p: "Envíos · Columna 1 texto",
+  e2h: "Envíos · Columna 2 título", e2p: "Envíos · Columna 2 texto",
+  e3h: "Envíos · Columna 3 título", e3p: "Envíos · Columna 3 texto",
+  contactoTitle: "Contacto · Título", contactoLead: "Contacto · Texto"
+};
+var $ = function (i) { return document.getElementById(i); }, D, dirty = false;
+
+function api(p, m, b) {
+  return fetch(p, { method: m || "GET", credentials: "same-origin", headers: { "content-type": "application/json" }, body: b ? JSON.stringify(b) : undefined });
+}
+function view(v) { $("login").hidden = v !== "login"; $("ed").hidden = v !== "ed"; }
+function say(t, cls) { var s = $("sm"); s.textContent = t; s.className = "msg " + (cls || ""); }
+function el(t, a, c) { var e = document.createElement(t); for (var k in a) e[k] = a[k]; (c || []).forEach(function (x) { e.append(x); }); return e; }
+function mark() { dirty = true; say("Hay cambios sin guardar", "e"); }
+function field(lbl, i) { return el("label", { className: "f" }, [lbl, i]); }
+function inp(o, k, type, tag) {
+  var i = el(tag || "input", {}); if (type) i.type = type;
+  i.value = o[k] == null ? "" : o[k];
+  i.oninput = function () { o[k] = type === "number" ? Number(i.value) : i.value; mark(); };
+  return i;
+}
+
+function draw() {
+  $("set").innerHTML = ""; $("txt").innerHTML = ""; $("prod").innerHTML = "";
+  $("set").append(field("WhatsApp (con código de país, sin +, ej. 5491122334455)", inp(D.settings, "wa")), field("Usuario de Instagram (sin @)", inp(D.settings, "ig")));
+  Object.keys(L).forEach(function (k) { $("txt").append(field(L[k], inp(D.texts, k, null, "textarea"))); });
+  var cats = []; D.products.forEach(function (p) { if (p.cat && cats.indexOf(p.cat) < 0) cats.push(p.cat); });
+  $("cats").innerHTML = ""; cats.forEach(function (c) { $("cats").append(el("option", { value: c })); });
+
+  D.products.forEach(function (p, idx) {
+    var cat = inp(p, "cat"); cat.setAttribute("list", "cats");
+    var vis = el("input", { type: "checkbox", checked: p.visible !== false });
+    vis.onchange = function () { p.visible = vis.checked; mark(); };
+    var up = el("button", { className: "btn", type: "button", textContent: "↑", title: "Subir", disabled: idx === 0 });
+    var dn = el("button", { className: "btn", type: "button", textContent: "↓", title: "Bajar", disabled: idx === D.products.length - 1 });
+    var rm = el("button", { className: "btn del", type: "button", textContent: "Eliminar" });
+    function mv(d) { var t = D.products[idx]; D.products[idx] = D.products[idx + d]; D.products[idx + d] = t; mark(); draw(); }
+    up.onclick = function () { mv(-1); }; dn.onclick = function () { mv(1); };
+    rm.onclick = function () { if (confirm("¿Eliminar «" + (p.name || "producto") + "»?")) { D.products.splice(idx, 1); mark(); draw(); } };
+    var color = inp(p, "color", "color");
+    var g = el("div", { className: "g3" }, [field("Nombre", inp(p, "name")), field("Tipo", cat), field("Precio ($)", inp(p, "price", "number")), field("Color", color)]);
+    var pv = el("div", { className: "pv" }); if (p.img) pv.append(el("img", { src: p.img, alt: "" }));
+    var file = el("input", { type: "file", accept: "image/*" });
+    file.onchange = function () { upload(file.files[0], p); };
+    var url = inp(p, "img"); url.placeholder = "https://sitio.com/foto.jpg";
+    url.onchange = function () { draw(); };
+    var clr = el("button", { className: "btn", type: "button", textContent: "Quitar foto", disabled: !p.img });
+    clr.onclick = function () { p.img = ""; mark(); draw(); };
+    var im = el("div", { className: "im" }, [pv, el("div", {}, [field("Subir foto desde tu equipo", file), field("o pegar URL de una imagen", url), clr])]);
+    $("prod").append(el("div", { className: "p" }, [g, field("Descripción", inp(p, "desc", null, "textarea")), im,
+      el("div", { className: "acts" }, [el("label", {}, [vis, " Visible en el catálogo"]), el("div", {}, [up, dn, rm])])]));
+  });
+}
+
+// Reduce la foto a máx. 1000 px y la sube como JPEG (pesa poco y gasta menos almacenamiento).
+function upload(f, p) {
+  if (!f) return; say("Subiendo foto…");
+  var u = URL.createObjectURL(f), im = new Image();
+  im.onload = function () {
+    var s = Math.min(1, 1000 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+    c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+    var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(u);
+    c.toBlob(function (b) {
+      fetch("/api/upload", { method: "POST", credentials: "same-origin", headers: { "content-type": "image/jpeg" }, body: b })
+        .then(function (r) { return r.json().then(function (j) { return [r, j]; }); })
+        .then(function (x) {
+          if (x[0].status === 401) { view("login"); $("lm").textContent = "Tu sesión venció. Ingresá de nuevo."; return; }
+          if (!x[0].ok) throw 0;
+          p.img = x[1].url; mark(); draw(); say("Foto subida. Falta guardar los cambios.", "e");
+        }).catch(function () { say("No se pudo subir la foto", "e"); });
+    }, "image/jpeg", 0.85);
+  };
+  im.onerror = function () { say("Ese archivo no es una imagen válida", "e"); };
+  im.src = u;
+}
+
+function edit() {
+  api("/api/content?a=" + Date.now()).then(function (r) { return r.json(); })
+    .then(function (d) { return d && d.products ? d : Promise.reject(); })
+    .catch(function () { return fetch("/products.json").then(function (r) { return r.json(); }); })
+    .then(function (d) { D = d; D.settings = D.settings || {}; D.texts = D.texts || {}; view("ed"); draw(); say(""); dirty = false; });
+}
+
+$("lf").onsubmit = function (e) {
+  e.preventDefault(); $("lm").textContent = "";
+  api("/api/login", "POST", { password: $("pw").value }).then(function (r) { return r.json().then(function (j) { return [r.ok, j]; }); })
+    .then(function (x) { if (x[0]) { $("pw").value = ""; edit(); } else $("lm").textContent = x[1].error || "No se pudo ingresar."; })
+    .catch(function () { $("lm").textContent = "Error de conexión."; });
+};
+$("save").onclick = function () {
+  $("save").disabled = true; say("Guardando…");
+  api("/api/content", "PUT", D).then(function (r) {
+    if (r.status === 401) { view("login"); $("lm").textContent = "Tu sesión venció. Ingresá de nuevo."; return; }
+    if (!r.ok) throw 0;
+    dirty = false; say("Guardado. En el sitio se ve en hasta 2 minutos.", "o");
+  }).catch(function () { say("No se pudo guardar", "e"); }).then(function () { $("save").disabled = false; });
+};
+$("out").onclick = function () {
+  if (dirty && !confirm("Hay cambios sin guardar. ¿Cerrar sesión igual?")) return;
+  api("/api/logout", "POST").then(function () { dirty = false; view("login"); });
+};
+$("add").onclick = function () {
+  D.products.push({ id: "p" + Date.now(), name: "Nuevo modelo", cat: "Trenzadas", desc: "", price: 0, color: "#f6c90e", visible: true });
+  mark(); draw(); window.scrollTo(0, document.body.scrollHeight);
+};
+window.onbeforeunload = function () { return dirty ? "Hay cambios sin guardar" : undefined; };
+
+api("/api/session").then(function (r) { return r.json(); }).then(function (s) { s.ok ? edit() : view("login"); }).catch(function () { view("login"); });
+</script>
+</body>
+</html>

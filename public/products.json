@@ -1,0 +1,80 @@
+{
+ "settings": {
+  "wa": "5491100000000",
+  "ig": "bombillaslaunion"
+ },
+ "texts": {
+  "heroTitle": "Bombillas artesanales hechas a mano para los verdaderos materos.",
+  "heroSub": "Diseño, calidad y durabilidad en cada pieza. Elaboración artesanal con detalles trenzados y terminaciones en bronce, pensadas para acompañarte toda la vida.",
+  "b1": "🇦🇷 Producción 100% artesanal",
+  "b2": "📦 Envíos a todo el país",
+  "b3": "🤝 Ventas por menor y por mayor",
+  "modelosLead": "Elegí tu bombilla. Cada pedido se confirma por WhatsApp o Instagram.",
+  "artesaniaLead": "Cada bombilla se trabaja a mano, de principio a fin.",
+  "enviosLead": "Enviamos a todo el país. Vendemos por menor y por mayor.",
+  "e1h": "Envíos a todo el país",
+  "e1p": "Coordinamos el envío por mensaje y te avisamos cuando sale tu pedido.",
+  "e2h": "Ventas por menor",
+  "e2p": "Elegí tu modelo del catálogo y pedilo directo, sin vueltas.",
+  "e3h": "Ventas por mayor",
+  "e3p": "Para comercios y regalos empresariales. Consultanos por la lista de precios.",
+  "contactoTitle": "Pedí la tuya",
+  "contactoLead": "Escribinos con el modelo que te gustó y te respondemos a la brevedad."
+ },
+ "products": [
+  {
+   "id": "p1",
+   "name": "Clásica Trenzada",
+   "cat": "Trenzadas",
+   "desc": "El trenzado tradicional con terminación en bronce.",
+   "price": 18500,
+   "color": "#f6c90e",
+   "visible": true
+  },
+  {
+   "id": "p2",
+   "name": "Doble Trenza",
+   "cat": "Trenzadas",
+   "desc": "Dos tramos trenzados para un agarre firme y elegante.",
+   "price": 24000,
+   "color": "#f0702a",
+   "visible": true
+  },
+  {
+   "id": "p3",
+   "name": "Pico Bronce",
+   "cat": "Con bronce",
+   "desc": "Pico y anillos de bronce pulido, diseño sobrio.",
+   "price": 22000,
+   "color": "#d6213a",
+   "visible": true
+  },
+  {
+   "id": "p4",
+   "name": "Lisa Gaucha",
+   "cat": "Lisas",
+   "desc": "Caño liso y limpio, para el matero de siempre.",
+   "price": 15500,
+   "color": "#e8e4d6",
+   "visible": true
+  },
+  {
+   "id": "p5",
+   "name": "Real Premium",
+   "cat": "Premium",
+   "desc": "Trenzado fino con detalles en bronce en toda la pieza.",
+   "price": 32000,
+   "color": "#b8793a",
+   "visible": true
+  },
+  {
+   "id": "p6",
+   "name": "Mini Viaje",
+   "cat": "Lisas",
+   "desc": "Más corta y liviana, ideal para llevar en la mochila.",
+   "price": 13500,
+   "color": "#f6c90e",
+   "visible": true
+  }
+ ]
+}
